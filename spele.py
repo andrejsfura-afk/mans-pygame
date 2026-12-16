@@ -27,45 +27,44 @@ lielais_fonts = pygame.font.SysFont("Arial", 42, bold=True)
 # --- 3. LABIRINTA SIENAS ---
 
 sienas = [
-    # Kreisās sienas
-    pygame.Rect(220, 0, 30, 280),
-    pygame.Rect(220, 400, 30, 350),
-    pygame.Rect(220, 870, 30, 130),
+    # Kreisās puses sienas
+    pygame.Rect(250, 0, 30, 250),
+    pygame.Rect(250, 450, 30, 300),
 
-    # Vidus kreisās sienas
-    pygame.Rect(430, 180, 30, 300),
-    pygame.Rect(430, 600, 30, 350),
+    # Kreisais vidus
+    pygame.Rect(480, 200, 30, 250),
+    pygame.Rect(480, 650, 30, 300),
 
-    # Vidus sienas
-    pygame.Rect(640, 0, 30, 180),
-    pygame.Rect(640, 300, 30, 400),
-    pygame.Rect(640, 820, 30, 180),
+    # Centra sienas
+    pygame.Rect(700, 0, 30, 180),
+    pygame.Rect(700, 350, 30, 300),
+    pygame.Rect(700, 820, 30, 180),
 
-    # Vidus labās sienas
-    pygame.Rect(850, 150, 30, 350),
-    pygame.Rect(850, 620, 30, 380),
-
-    # Labās sienas
-    pygame.Rect(1060, 0, 30, 280),
-    pygame.Rect(1060, 400, 30, 350),
-    pygame.Rect(1060, 870, 30, 130),
+    # Labais vidus
+    pygame.Rect(920, 180, 30, 250),
+    pygame.Rect(920, 600, 30, 300),
 
     # Horizontālās sienas
-    pygame.Rect(30, 220, 190, 30),
-    pygame.Rect(250, 520, 180, 30),
-    pygame.Rect(460, 140, 180, 30),
-    pygame.Rect(670, 550, 180, 30),
-    pygame.Rect(880, 700, 180, 30),
-    pygame.Rect(250, 850, 180, 30),
-    pygame.Rect(460, 950, 180, 30)
+    pygame.Rect(30, 300, 160, 30),
+    pygame.Rect(300, 550, 150, 30),
+    pygame.Rect(520, 100, 150, 30),
+    pygame.Rect(750, 500, 140, 30),
+    pygame.Rect(950, 750, 150, 30),
+    pygame.Rect(300, 850, 150, 30)
 ]
 
 
 # --- 4. SPĒLES OBJEKTI ---
 
-speletajs = pygame.Rect(50, 50, 40, 40)
+monetas_bilde = pygame.image.load("Coin_0.png").convert_alpha()
+monetas_bilde = pygame.transform.scale(monetas_bilde, (35, 35))
+
+speletajs = pygame.Rect(50, 50, 50, 50)
 
 moneta = pygame.Rect(50, 500, 35, 35)
+
+speletaja_bilde = pygame.image.load("Treasure Chest open 254x254.png")
+speletaja_bilde = pygame.transform.scale(speletaja_bilde, (60, 60))
 
 # Pirmais ienaidnieks
 ienaidnieks = pygame.Rect(900, 500, 35, 35)
@@ -321,18 +320,10 @@ while darbojas:
         pygame.draw.rect(ekrans, (160, 180, 200), siena, 2)
 
     # Speletajs
-    pygame.draw.rect(
-        ekrans,
-        SPELETAJA_KRASA,
-        speletajs
-    )
+    ekrans.blit(speletaja_bilde, speletajs)
 
     # Moneta
-    pygame.draw.ellipse(
-        ekrans,
-        MONETAS_KRASA,
-        moneta
-    )
+    ekrans.blit(monetas_bilde, moneta)
 
     # Pirmais ienaidnieks
     pygame.draw.rect(

@@ -61,6 +61,10 @@ sienas = [
 
 # --- 4. SPĒLES OBJEKTI ---
 
+fona_bilde = pygame.image.load("scifi_main_menu.jpg").convert()
+fona_bilde = pygame.transform.scale(fona_bilde, (PLATUMS, AUGSTUMS))
+
+
 monetas_bilde = pygame.image.load("Coin_0.png").convert_alpha()
 monetas_bilde = pygame.transform.scale(monetas_bilde, (25, 25))
 
@@ -351,7 +355,7 @@ while darbojas:
 
     # I) ZIMESANA
 
-    ekrans.fill(FONA_KRASA)
+    ekrans.blit(fona_bilde, (0, 0))
 
     # Labirinta sienas
     for siena in sienas:

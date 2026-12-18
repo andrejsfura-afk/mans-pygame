@@ -18,13 +18,13 @@ ATRUMS = 6
 
 # --- 2. LOGS ---
 ekrans = pygame.display.set_mode((PLATUMS, AUGSTUMS))
-pygame.display.set_caption("Monētu vācējs v1.0")
+pygame.display.set_caption("Monētu labirints ar bumbām v1.0")
 
 pulkstenis = pygame.time.Clock()
 fonts = pygame.font.SysFont("Arial", 24, bold=True)
 lielais_fonts = pygame.font.SysFont("Arial", 42, bold=True)
 
-# --- 3. LABIRINTA SIENAS ---
+# --- 3. LABIRINTA TIPA SIENAS ---
 
 
 sienas = [
@@ -41,8 +41,8 @@ sienas = [
     pygame.Rect(380, 540, 80, 20),
 
     # Centrs
-    pygame.Rect(590, 0, 20, 180),
-    pygame.Rect(590, 520, 20, 180),
+    pygame.Rect(590, 0, 20, 160),
+    pygame.Rect(590, 540, 20, 200),
     pygame.Rect(450, 340, 300, 20),
 
     # Labās īsās horizontālās
@@ -70,7 +70,7 @@ monetas_bilde = pygame.transform.scale(monetas_bilde, (25, 25))
 
 speletajs = pygame.Rect(50, 50, 50, 50)
 
-moneta = pygame.Rect(50, 500, 35, 35)
+moneta = pygame.Rect(50, 500, 40, 40)
 
 speletaja_bilde = pygame.image.load("Treasure Chest open 254x254.png")
 speletaja_bilde = pygame.transform.scale(speletaja_bilde, (40, 40))
@@ -200,7 +200,7 @@ while darbojas:
     if sakuma_ekrans:
         ekrans.fill(FONA_KRASA)
 
-        zimet_tekstu("MONĒTU VĀCĒJS", lielais_fonts, MONETAS_KRASA, 180)
+        zimet_tekstu("MONĒTU LABIRINTS AR BUMBĀM", lielais_fonts, MONETAS_KRASA, 180)
         zimet_tekstu("Savāc 20 monētas un izvairies no ienaidniekiem!", fonts, TEKSTA_KRASA, 260)
         zimet_tekstu("Kustība: bultiņas vai W A S D", fonts, TEKSTA_KRASA, 300)
 
@@ -347,11 +347,11 @@ while darbojas:
 
     if punkti >= 20:
         speles_beigas = True
-        speles_rezultats = "uzvara"
+        speles_rezultats = "Uzvara"
 
     elif dzivibas <= 0:
         speles_beigas = True
-        speles_rezultats = "zaudejums"
+        speles_rezultats = "Zaudējums"
 
     # I) ZIMESANA
 
@@ -375,20 +375,19 @@ while darbojas:
     if punkti >= 10:
         ekrans.blit(ienaidnieka_bilde, jaunais_ienaidnieks)
 
-
-    # Punkti
+    # Monētas
     teksts = fonts.render(
-        f"Punkti: {punkti}",
+        f"Coins: {punkti}",
         True,
-        TEKSTA_KRASA
+        MONETAS_KRASA
     )
     ekrans.blit(teksts, (15, 12))
 
-    # Dzivibas
+    # Dzīvības
     dzivibu_teksts = fonts.render(
-        f"Dzīvības: {dzivibas}",
+        f"Lives: {dzivibas}",
         True,
-        (255, 100, 100)
+        SPELETAJA_KRASA
     )
     ekrans.blit(dzivibu_teksts, (400, 12))
 

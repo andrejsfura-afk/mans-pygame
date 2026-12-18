@@ -6,7 +6,7 @@ pygame.init()
 
 # --- 1. IESTATĪJUMI ---
 PLATUMS = 1200
-AUGSTUMS = 1000
+AUGSTUMS = 700
 
 FONA_KRASA = (26, 45, 50)
 SPELETAJA_KRASA = (50, 200, 120)
@@ -57,14 +57,14 @@ sienas = [
 # --- 4. SPĒLES OBJEKTI ---
 
 monetas_bilde = pygame.image.load("Coin_0.png").convert_alpha()
-monetas_bilde = pygame.transform.scale(monetas_bilde, (35, 35))
+monetas_bilde = pygame.transform.scale(monetas_bilde, (25, 25))
 
 speletajs = pygame.Rect(50, 50, 50, 50)
 
 moneta = pygame.Rect(50, 500, 35, 35)
 
 speletaja_bilde = pygame.image.load("Treasure Chest open 254x254.png")
-speletaja_bilde = pygame.transform.scale(speletaja_bilde, (60, 60))
+speletaja_bilde = pygame.transform.scale(speletaja_bilde, (40, 40))
 
 # Pirmais ienaidnieks
 ienaidnieks = pygame.Rect(900, 500, 35, 35)
@@ -72,7 +72,7 @@ ienaidnieka_atrums_x = 3
 ienaidnieka_atrums_y = 3
 
 # Otrais ienaidnieks
-jaunais_ienaidnieks = pygame.Rect(500, 300, 35, 35)
+jaunais_ienaidnieks = pygame.Rect(400, 200, 45, 35)
 jauna_atruma_x = 4
 jauna_atruma_y = 4
 
@@ -81,6 +81,9 @@ dzivibas = 3
 
 speles_beigas = False
 speles_rezultats = ""
+sakuma_ekrans = True
+starta_poga = pygame.Rect(PLATUMS // 2 - 120, 380, 240, 70)
+
 
 # --- 5. PALĪGFUNKCIJAS ---
 
@@ -177,6 +180,34 @@ while darbojas:
 
                 elif notikums.key == pygame.K_ESCAPE:
                     darbojas = False
+
+        if notikums.type == pygame.MOUSEBUTTONDOWN and notikums.button == 1:
+            if sakuma_ekrans and starta_poga.collidepoint(notikums.pos):
+                sakuma_ekrans = False
+                atiestatit_speli()
+    if sakuma_ekrans:
+        ekrans.fill(FONA_KRASA)
+
+        zimet_tekstu("MONĒTU VĀCĒJS", lielais_fonts, MONETAS_KRASA, 180)
+        zimet_tekstu("Savāc 20 monētas un izvairies no ienaidniekiem!", fonts, TEKSTA_KRASA, 260)
+        zimet_tekstu("Kustība: bultiņas vai W A S D", fonts, TEKSTA_KRASA, 300)
+
+        # Poga kļūst gaišāka, kad pele ir virs tās
+        if starta_poga.collidepoint(pygame.mouse.get_pos()):
+            pogas_krasa = (70, 230, 140)
+        else:
+            pogas_krasa = SPELETAJA_KRASA
+
+        pygame.draw.rect(ekrans, pogas_krasa, starta_poga, border_radius=12)
+        pygame.draw.rect(ekrans, TEKSTA_KRASA, starta_poga, 3, border_radius=12)
+
+        pogas_teksts = lielais_fonts.render("SĀKT", True, TEKSTA_KRASA)
+        ekrans.blit(pogas_teksts, pogas_teksts.get_rect(center=starta_poga.center))
+
+        pygame.display.flip()
+        pulkstenis.tick(60)
+        continue
+
 
     if speles_beigas:
         ekrans.fill((0, 0, 0))

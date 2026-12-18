@@ -26,31 +26,36 @@ lielais_fonts = pygame.font.SysFont("Arial", 42, bold=True)
 
 # --- 3. LABIRINTA SIENAS ---
 
+
 sienas = [
-    # Kreisās puses sienas
-    pygame.Rect(250, 0, 30, 250),
-    pygame.Rect(250, 450, 30, 300),
+    # Malu īsās sienas (kreisā puse)
+    pygame.Rect(0, 140, 100, 20),
+    pygame.Rect(0, 540, 100, 20),
 
-    # Kreisais vidus
-    pygame.Rect(480, 200, 30, 250),
-    pygame.Rect(480, 650, 30, 300),
+    # Kreisā garā vertikālā siena + īsais "zariņš"
+    pygame.Rect(230, 140, 20, 420),
+    pygame.Rect(130, 340, 100, 20),
 
-    # Centra sienas
-    pygame.Rect(700, 0, 30, 180),
-    pygame.Rect(700, 350, 30, 300),
-    pygame.Rect(700, 820, 30, 180),
+    # Kreisās īsās horizontālās
+    pygame.Rect(380, 140, 80, 20),
+    pygame.Rect(380, 540, 80, 20),
 
-    # Labais vidus
-    pygame.Rect(920, 180, 30, 250),
-    pygame.Rect(920, 600, 30, 300),
+    # Centrs
+    pygame.Rect(590, 0, 20, 180),
+    pygame.Rect(590, 520, 20, 180),
+    pygame.Rect(450, 340, 300, 20),
 
-    # Horizontālās sienas
-    pygame.Rect(30, 300, 160, 30),
-    pygame.Rect(300, 550, 150, 30),
-    pygame.Rect(520, 100, 150, 30),
-    pygame.Rect(750, 500, 140, 30),
-    pygame.Rect(950, 750, 150, 30),
-    pygame.Rect(300, 850, 150, 30)
+    # Labās īsās horizontālās
+    pygame.Rect(740, 140, 80, 20),
+    pygame.Rect(740, 540, 80, 20),
+
+    # Labā garā vertikālā siena + īsais "zariņš"
+    pygame.Rect(950, 140, 20, 420),
+    pygame.Rect(970, 340, 100, 20),
+
+    # Malu īsās sienas (labā puse)
+    pygame.Rect(1100, 140, 100, 20),
+    pygame.Rect(1100, 540, 100, 20),
 ]
 
 
@@ -65,6 +70,9 @@ moneta = pygame.Rect(50, 500, 35, 35)
 
 speletaja_bilde = pygame.image.load("Treasure Chest open 254x254.png")
 speletaja_bilde = pygame.transform.scale(speletaja_bilde, (40, 40))
+
+ienaidnieka_bilde = pygame.image.load("bomb100.png")
+ienaidnieka_bilde = pygame.transform.scale(ienaidnieka_bilde, (40, 40))
 
 # Pirmais ienaidnieks
 ienaidnieks = pygame.Rect(900, 500, 35, 35)
@@ -356,20 +364,13 @@ while darbojas:
     # Moneta
     ekrans.blit(monetas_bilde, moneta)
 
-    # Pirmais ienaidnieks
-    pygame.draw.rect(
-        ekrans,
-        (255, 50, 50),
-        ienaidnieks
-    )
+        # Pirmais ienaidnieks
+    ekrans.blit(ienaidnieka_bilde, ienaidnieks)
 
-    # Otrais ienaidnieks
+    # Otrais ienaidnieks (parādās pēc 10 punktiem)
     if punkti >= 10:
-        pygame.draw.rect(
-            ekrans,
-            (255, 0, 0),
-            jaunais_ienaidnieks
-        )
+        ekrans.blit(ienaidnieka_bilde, jaunais_ienaidnieks)
+
 
     # Punkti
     teksts = fonts.render(

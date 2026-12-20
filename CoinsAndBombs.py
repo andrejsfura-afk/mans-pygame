@@ -18,7 +18,7 @@ ATRUMS = 6
 
 # --- 2. LOGS ---
 ekrans = pygame.display.set_mode((PLATUMS, AUGSTUMS))
-pygame.display.set_caption("Monētu labirints ar bumbām v1.0")
+pygame.display.set_caption("Monētu labirints ar sprāgstošajām bumbām v1.0")
 
 pulkstenis = pygame.time.Clock()
 fonts = pygame.font.SysFont("Arial", 24, bold=True)
@@ -78,15 +78,9 @@ speletaja_bilde = pygame.transform.scale(speletaja_bilde, (40, 40))
 ienaidnieka_bilde = pygame.image.load("bomb100.png")
 ienaidnieka_bilde = pygame.transform.scale(ienaidnieka_bilde, (40, 40))
 
-# Pirmais ienaidnieks
-ienaidnieks = pygame.Rect(900, 500, 35, 35)
-ienaidnieka_atrums_x = 3
-ienaidnieka_atrums_y = 3
+# Visi ienaidnieki vienā sarakstā
+ienaidnieki = []
 
-# Otrais ienaidnieks
-jaunais_ienaidnieks = pygame.Rect(400, 200, 45, 35)
-jauna_atruma_x = 4
-jauna_atruma_y = 4
 
 punkti = 0
 dzivibas = 3
@@ -110,27 +104,39 @@ def jauna_moneta():
             if not kandidats.colliderect(speletajs):
                 return kandidats
 
+def jauns_ienaidnieks():
+    while True:
+        x = random.randint(20, PLATUMS - 60)
+        y = random.randint(50, AUGSTUMS - 60)
+        kandidats = pygame.Rect(x, y, 40, 40)
+
+        if any(kandidats.colliderect(siena) for siena in sienas):
+            continue
+        if abs(kandidats.centerx - speletajs.centerx) < 200 and abs(kandidats.centery - speletajs.centery) < 200:
+            continue
+        return kandidats
+
+
+def pievienot_ienaidnieku():
+    atrums = 3 + len(ienaidnieki) // 2
+    ienaidnieki.append({
+        "rect": jauns_ienaidnieks(),
+        "dx": random.choice([-atrums, atrums]),
+        "dy": random.choice([-atrums, atrums]),
+    })
+
+
 
 def atiestatit_speli():
-    global punkti, dzivibas
-    global ienaidnieka_atrums_x, ienaidnieka_atrums_y
-    global jauna_atruma_x, jauna_atruma_y
-    global speles_beigas, speles_rezultats
+    ienaidnieki.clear()
+    pievienot_ienaidnieku()
+
 
     punkti = 0
     dzivibas = 3
     speletajs.x = 50
     speletajs.y = 50
-
-    ienaidnieks.x = 50
-    ienaidnieks.y = 500
-
-    jaunais_ienaidnieks.x = 900
-    jaunais_ienaidnieks.y = 500
-
     
-    jauna_atruma_x = 4
-    jauna_atruma_y = 4
 
     global moneta
     moneta = jauna_moneta()
@@ -201,7 +207,7 @@ while darbojas:
         ekrans.fill(FONA_KRASA)
 
         zimet_tekstu("MONĒTU LABIRINTS AR BUMBĀM", lielais_fonts, MONETAS_KRASA, 180)
-        zimet_tekstu("Savāc 20 monētas un izvairies no ienaidniekiem!", fonts, TEKSTA_KRASA, 260)
+        zimet_tekstu("Savāc 20 monētas un izvairies no spragstošajām bumbām!", fonts, TEKSTA_KRASA, 260)
         zimet_tekstu("Kustība: bultiņas vai W A S D", fonts, TEKSTA_KRASA, 300)
 
         # Poga kļūst gaišāka, kad pele ir virs tās
@@ -291,23 +297,16 @@ while darbojas:
         speletajs.x = vecais_x
         speletajs.y = vecais_y
 
-    # C) PIRMA IENAIDNIEKA KUSTIBA
+    # C) JAUNS IENAIDNIEKS IK PĒC 5 PUNKTIEM
 
-    ienaidnieka_atrums_x, ienaidnieka_atrums_y = kustinat_ienaidnieku(
-        ienaidnieks,
-        ienaidnieka_atrums_x,
-        ienaidnieka_atrums_y
-    )
+    if len(ienaidnieki) < punkti // 5 + 1:
+        pievienot_ienaidnieku()
 
-    # D) OTRA IENAIDNIEKA KUSTIBA
+    # D) VISU IENAIDNIEKU KUSTĪBA
 
-    if punkti >= 10:
+    for ien in ienaidnieki:
+        ien["dx"], ien["dy"] = kustinat_ienaidnieku(ien["rect"], ien["dx"], ien["dy"])
 
-        jauna_atruma_x, jauna_atruma_y = kustinat_ienaidnieku(
-            jaunais_ienaidnieks,
-            jauna_atruma_x,
-            jauna_atruma_y
-        )
 
     # E) MONETAS SAVAKSANA
 
@@ -315,43 +314,26 @@ while darbojas:
         punkti += 1
         moneta = jauna_moneta()
 
-    # F) SADURSME AR PIRMO IENAIDNIEKU
+    # F) SADURSME AR IENAIDNIEKIEM
 
-    if speletajs.colliderect(ienaidnieks):
-
-        dzivibas -= 1
-
-        speletajs.x = 280
-        speletajs.y = 180
-
-        ienaidnieks.x = 100
-        ienaidnieks.y = 100
-
-        pygame.time.wait(300)
-
-    # G) SADURSME AR OTRO IENAIDNIEKU
-
-    if punkti >= 10 and speletajs.colliderect(jaunais_ienaidnieks):
-
-        dzivibas -= 1
-
-        speletajs.x = 280
-        speletajs.y = 180
-
-        jaunais_ienaidnieks.x = 500
-        jaunais_ienaidnieks.y = 300
-
-        pygame.time.wait(300)
+    for ien in ienaidnieki:
+        if speletajs.colliderect(ien["rect"]):
+            dzivibas -= 1
+            speletajs.x = 280
+            speletajs.y = 180
+            ien["rect"] = jauns_ienaidnieks()
+            pygame.time.wait(300)
+            break
 
     # H) UZVARA UN ZAUDĒJUMS
 
     if punkti >= 20:
         speles_beigas = True
-        speles_rezultats = "Uzvara"
+        speles_rezultats = "uzvara"
 
     elif dzivibas <= 0:
         speles_beigas = True
-        speles_rezultats = "Zaudējums"
+        speles_rezultats = "zaudejums"
 
     # I) ZIMESANA
 
@@ -368,12 +350,10 @@ while darbojas:
     # Moneta
     ekrans.blit(monetas_bilde, moneta)
 
-        # Pirmais ienaidnieks
-    ekrans.blit(ienaidnieka_bilde, ienaidnieks)
+    # Ienaidnieki
+    for ien in ienaidnieki:
+        ekrans.blit(ienaidnieka_bilde, ien["rect"])
 
-    # Otrais ienaidnieks (parādās pēc 10 punktiem)
-    if punkti >= 10:
-        ekrans.blit(ienaidnieka_bilde, jaunais_ienaidnieks)
 
     # Monētas
     teksts = fonts.render(

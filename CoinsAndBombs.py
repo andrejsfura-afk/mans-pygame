@@ -5,6 +5,7 @@ import random
 pygame.init()
 
 # --- 1. IESTATĪJUMI ---
+
 PLATUMS = 1200
 AUGSTUMS = 700
 
@@ -17,6 +18,7 @@ SIENU_KRASA = (100, 130, 150)
 ATRUMS = 6
 
 # --- 2. LOGS ---
+
 ekrans = pygame.display.set_mode((PLATUMS, AUGSTUMS))
 pygame.display.set_caption("Monētu labirints ar sprāgstošajām bumbām v1.0")
 
@@ -74,9 +76,7 @@ speletaja_bilde = pygame.transform.scale(speletaja_bilde, (40, 40))
 ienaidnieka_bilde = pygame.image.load("bomb100.png")
 ienaidnieka_bilde = pygame.transform.scale(ienaidnieka_bilde, (40, 40))
 
-# Visi ienaidnieki vienā sarakstā
-
-ienaidnieki = []
+ienaidnieki = [] # Visi ienaidnieki vienā sarakstā
 
 punkti = 0
 dzivibas = 3
@@ -86,7 +86,6 @@ speles_beigas = False
 speles_rezultats = ""
 sakuma_ekrans = True
 starta_poga = pygame.Rect(PLATUMS // 2 - 120, 380, 240, 70)
-
 
 # --- 5. PALĪGFUNKCIJAS ---
 
@@ -112,7 +111,6 @@ def jauns_ienaidnieks():
         if abs(kandidats.centerx - speletajs.centerx) < 200 and abs(kandidats.centery - speletajs.centery) < 200:
             continue
         return kandidats
-
 
 def pievienot_ienaidnieku():
     atrums = 3 + punkti // 5
@@ -162,14 +160,12 @@ def kustinat_ienaidnieku(objekts, atrums_x, atrums_y):
 
     return atrums_x, atrums_y
 
-
 def zimet_tekstu(teksts, fonts, krasa, y):
     attels = fonts.render(teksts, True, krasa)
     ekrans.blit(
         attels,
         (PLATUMS // 2 - attels.get_width() // 2, y)
     )
-
 
 # --- 6. GALVENAIS SPĒLES CIKLS ---
 
@@ -201,8 +197,8 @@ while darbojas:
     if sakuma_ekrans:
         ekrans.blit(fona_bilde, (0, 0))
 
-        zimet_tekstu("MONĒTU LABIRINTS AR BUMBĀM", lielais_fonts, MONETAS_KRASA, 180)
-        zimet_tekstu("Savāc 20 monētas un izvairies no spragstošajām bumbām!", fonts, TEKSTA_KRASA, 260)
+        zimet_tekstu("MONĒTU LABIRINTS AR LIELGABALA BUMBĀM", lielais_fonts, MONETAS_KRASA, 180)
+        zimet_tekstu("Savāc 20 monētas un izvairies no lielgabala bumbām!", fonts, TEKSTA_KRASA, 260)
         zimet_tekstu("Kustība: bultiņas vai W A S D", fonts, TEKSTA_KRASA, 300)
 
         # Poga kļūst gaišāka, kad pele ir virs tās
@@ -316,8 +312,6 @@ while darbojas:
             ien["dy"] = -atrums
 
         ien["dx"], ien["dy"] = kustinat_ienaidnieku(ien["rect"], ien["dx"], ien["dy"])
-        ienaidnieku(ien["rect"], ien["dx"], ien["dy"])
-
 
     # E) MONĒTU SAVĀKŠANA
 

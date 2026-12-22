@@ -26,7 +26,6 @@ lielais_fonts = pygame.font.SysFont("Arial", 42, bold=True)
 
 # --- 3. LABIRINTA TIPA SIENAS ---
 
-
 sienas = [
     # Malu īsās sienas (kreisā puse)
     pygame.Rect(0, 140, 100, 20),
@@ -58,18 +57,15 @@ sienas = [
     pygame.Rect(1100, 540, 100, 20),
 ]
 
-
 # --- 4. SPĒLES OBJEKTI ---
 
 fona_bilde = pygame.image.load("scifi_main_menu.jpg").convert()
 fona_bilde = pygame.transform.scale(fona_bilde, (PLATUMS, AUGSTUMS))
 
-
 monetas_bilde = pygame.image.load("Coin_0.png").convert_alpha()
 monetas_bilde = pygame.transform.scale(monetas_bilde, (25, 25))
 
-speletajs = pygame.Rect(50, 50, 50, 50)
-
+speletajs = pygame.Rect(50, 50, 40, 40)
 moneta = pygame.Rect(50, 500, 40, 40)
 
 speletaja_bilde = pygame.image.load("Treasure Chest open 254x254.png")
@@ -84,6 +80,7 @@ ienaidnieki = []
 
 punkti = 0
 dzivibas = 3
+aizsardziba_lidz = 0   # laiks līdz kuram spēlētājam ir dots vairogs
 
 speles_beigas = False
 speles_rezultats = ""
@@ -126,22 +123,21 @@ def pievienot_ienaidnieku():
     })
 
 def atiestatit_speli():
-    ienaidnieki.clear()
-    pievienot_ienaidnieku()
-
+    global punkti, dzivibas, aizsardziba_lidz
+    global moneta, speles_beigas, speles_rezultats
 
     punkti = 0
     dzivibas = 3
+    aizsardziba_lidz = 0
     speletajs.x = 50
     speletajs.y = 50
-    
 
-    global moneta
+    ienaidnieki.clear()
+    pievienot_ienaidnieku()
     moneta = jauna_moneta()
 
     speles_beigas = False
     speles_rezultats = ""
-
 
 def kustinat_ienaidnieku(objekts, atrums_x, atrums_y):
     # Kustība pa X asi
@@ -304,8 +300,23 @@ while darbojas:
 
     # D) VISU IENAIDNIEKU KUSTĪBA
 
+    atrums = 3 + punkti // 5
+
     for ien in ienaidnieki:
+        # Saglabā virzienu, bet nomaina ātrumu
+        # Pēc katriem 5 punktiem visas bumbas kļūst ātrākas un ātrākas
+        if ien["dx"] > 0:
+            ien["dx"] = atrums
+        else:
+            ien["dx"] = -atrums
+
+        if ien["dy"] > 0:
+            ien["dy"] = atrums
+        else:
+            ien["dy"] = -atrums
+
         ien["dx"], ien["dy"] = kustinat_ienaidnieku(ien["rect"], ien["dx"], ien["dy"])
+        ienaidnieku(ien["rect"], ien["dx"], ien["dy"])
 
 
     # E) MONĒTU SAVĀKŠANA
@@ -316,14 +327,20 @@ while darbojas:
 
     # F) SADURSME AR IENAIDNIEKIEM
 
-    for ien in ienaidnieki:
-        if speletajs.colliderect(ien["rect"]):
-            dzivibas -= 1
-            speletajs.x = 280
-            speletajs.y = 180
-            ien["rect"] = jauns_ienaidnieks()
-            pygame.time.wait(300)
-            break
+    ir_vairogs = pygame.time.get_ticks() < aizsardziba_lidz
+
+    if not ir_vairogs:
+        for ien in ienaidnieki:
+            if speletajs.colliderect(ien["rect"]):
+                dzivibas -= 1
+                speletajs.x = 280
+                speletajs.y = 180
+                ien["rect"] = jauns_ienaidnieks()
+
+                # Ieslēdz vairogu uz 2 sekundēm
+
+                aizsardziba_lidz = pygame.time.get_ticks() + 2000
+                break
 
     # H) UZVARA UN ZAUDĒJUMS
 
@@ -346,6 +363,11 @@ while darbojas:
 
     # Spēlētājs
     ekrans.blit(speletaja_bilde, speletajs)
+
+    # Vairogs ap spēlētāju
+    if pygame.time.get_ticks() < aizsardziba_lidz:
+        pygame.draw.circle(ekrans, (80, 180, 255), speletajs.center, 35, 3)
+
 
     # Monēta
     ekrans.blit(monetas_bilde, moneta)

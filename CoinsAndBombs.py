@@ -32,7 +32,7 @@ sienas = [
     pygame.Rect(0, 140, 100, 20),
     pygame.Rect(0, 540, 100, 20),
 
-    # Kreisā garā vertikālā siena + īsais "zariņš"
+    # Kreisā garā vertikālā siena
     pygame.Rect(230, 140, 20, 420),
     pygame.Rect(130, 340, 100, 20),
 
@@ -49,7 +49,7 @@ sienas = [
     pygame.Rect(740, 140, 80, 20),
     pygame.Rect(740, 540, 80, 20),
 
-    # Labā garā vertikālā siena + īsais "zariņš"
+    # Labā garā vertikālā siena
     pygame.Rect(950, 140, 20, 420),
     pygame.Rect(970, 340, 100, 20),
 
@@ -79,8 +79,8 @@ ienaidnieka_bilde = pygame.image.load("bomb100.png")
 ienaidnieka_bilde = pygame.transform.scale(ienaidnieka_bilde, (40, 40))
 
 # Visi ienaidnieki vienā sarakstā
-ienaidnieki = []
 
+ienaidnieki = []
 
 punkti = 0
 dzivibas = 3
@@ -118,14 +118,12 @@ def jauns_ienaidnieks():
 
 
 def pievienot_ienaidnieku():
-    atrums = 3 + len(ienaidnieki) // 2
+    atrums = 3 + punkti // 5
     ienaidnieki.append({
         "rect": jauns_ienaidnieks(),
         "dx": random.choice([-atrums, atrums]),
         "dy": random.choice([-atrums, atrums]),
     })
-
-
 
 def atiestatit_speli():
     ienaidnieki.clear()
@@ -203,14 +201,16 @@ while darbojas:
             if sakuma_ekrans and starta_poga.collidepoint(notikums.pos):
                 sakuma_ekrans = False
                 atiestatit_speli()
+
     if sakuma_ekrans:
-        ekrans.fill(FONA_KRASA)
+        ekrans.blit(fona_bilde, (0, 0))
 
         zimet_tekstu("MONĒTU LABIRINTS AR BUMBĀM", lielais_fonts, MONETAS_KRASA, 180)
         zimet_tekstu("Savāc 20 monētas un izvairies no spragstošajām bumbām!", fonts, TEKSTA_KRASA, 260)
         zimet_tekstu("Kustība: bultiņas vai W A S D", fonts, TEKSTA_KRASA, 300)
 
         # Poga kļūst gaišāka, kad pele ir virs tās
+
         if starta_poga.collidepoint(pygame.mouse.get_pos()):
             pogas_krasa = (70, 230, 140)
         else:
@@ -228,8 +228,7 @@ while darbojas:
 
 
     if speles_beigas:
-        ekrans.fill((0, 0, 0))
-
+        ekrans.blit(fona_bilde, (0, 0))
         if speles_rezultats == "uzvara":
             zimet_tekstu(
                 "TU UZVARĒJI!",
@@ -245,6 +244,7 @@ while darbojas:
                 180
             )
 
+
         zimet_tekstu(
             f"Punkti: {punkti}",
             fonts,
@@ -253,14 +253,14 @@ while darbojas:
         )
 
         zimet_tekstu(
-            "SPACE - SAKT NO JAUNA",
+            "SPACE - SĀKT NO JAUNA",
             fonts,
             TEKSTA_KRASA,
             320
         )
 
         zimet_tekstu(
-            "ESCAPE - BEIGT SPELI",
+            "ESCAPE - BEIGT SPĒLI",
             fonts,
             (255, 100, 100),
             370
@@ -270,7 +270,7 @@ while darbojas:
         pulkstenis.tick(60)
         continue
 
-    # B) SPELETAJA KUSTIBA
+    # B) SPĒLĒTĀJA KUSTĪBA
 
     vecais_x = speletajs.x
     vecais_y = speletajs.y
@@ -292,7 +292,7 @@ while darbojas:
     # Ekrana robezas
     speletajs.clamp_ip(ekrans.get_rect())
 
-    # Sadursme ar sienam
+    # Sadursme ar sienām
     if any(speletajs.colliderect(siena) for siena in sienas):
         speletajs.x = vecais_x
         speletajs.y = vecais_y
@@ -308,7 +308,7 @@ while darbojas:
         ien["dx"], ien["dy"] = kustinat_ienaidnieku(ien["rect"], ien["dx"], ien["dy"])
 
 
-    # E) MONETAS SAVAKSANA
+    # E) MONĒTU SAVĀKŠANA
 
     if speletajs.colliderect(moneta):
         punkti += 1
@@ -335,7 +335,7 @@ while darbojas:
         speles_beigas = True
         speles_rezultats = "zaudejums"
 
-    # I) ZIMESANA
+    # I) ZĪMĒŠANA
 
     ekrans.blit(fona_bilde, (0, 0))
 
@@ -344,10 +344,10 @@ while darbojas:
         pygame.draw.rect(ekrans, SIENU_KRASA, siena)
         pygame.draw.rect(ekrans, (160, 180, 200), siena, 2)
 
-    # Speletajs
+    # Spēlētājs
     ekrans.blit(speletaja_bilde, speletajs)
 
-    # Moneta
+    # Monēta
     ekrans.blit(monetas_bilde, moneta)
 
     # Ienaidnieki
@@ -357,7 +357,7 @@ while darbojas:
 
     # Monētas
     teksts = fonts.render(
-        f"Coins: {punkti}",
+        f"Monētas: {punkti}",
         True,
         MONETAS_KRASA
     )
@@ -365,11 +365,11 @@ while darbojas:
 
     # Dzīvības
     dzivibu_teksts = fonts.render(
-        f"Lives: {dzivibas}",
+        f"Dzīvības: {dzivibas}",
         True,
         SPELETAJA_KRASA
     )
-    ekrans.blit(dzivibu_teksts, (400, 12))
+    ekrans.blit(dzivibu_teksts, (175, 12))
 
     pygame.display.flip()
     pulkstenis.tick(60)
